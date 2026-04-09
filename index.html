@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEMBAZA | Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: rgba(244, 247, 254, 0.75);
+            --card: rgba(255, 255, 255, 0.85);
+            --card-hover: rgba(255, 255, 255, 0.95);
+            --text: #1e293b;
+            --text-light: #64748b;
+            --primary: #4318ff;
+            --primary-light: #6b4cff;
+            --secondary: #64748b;
+            --danger: #ee5d50;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 25px 50px rgba(0, 0, 0, 0.15);
+            --border: rgba(255, 255, 255, 0.5);
+        }
+
+        [data-theme="dark"] {
+            --bg: rgba(15, 23, 42, 0.85);
+            --card: rgba(30, 41, 59, 0.8);
+            --card-hover: rgba(30, 41, 59, 0.9);
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            background: 
+                linear-gradient(135deg, rgba(67, 24, 255, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%),
+                url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1920') center/cover fixed no-repeat;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at top left, rgba(67, 24, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(118, 75, 162, 0.3) 0%, transparent 50%),
+                rgba(0, 0, 0, 0.4);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .blur-wrapper {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Навигация */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo { 
+            font-weight: 800; 
+            font-size: 1.6rem; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px; 
+            cursor: pointer; 
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo:hover { transform: scale(1.05); }
+        .logo i { font-size: 1.8rem; }
+
+        .nav-links { 
+            display: flex; 
+            gap: 30px; 
+            list-style: none; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text); 
+            font-weight: 600; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            transition: all 0.3s;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .theme-btn {
+            border: none;
+            background: var(--card);
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1.3rem;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .theme-btn:hover {
+            transform: rotate(180deg);
+            background: var(--primary);
+            color: white;
+        }
+
+        .container { 
+            padding: 30px 5%; 
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page { 
+            display: none; 
+            animation: slideIn 0.6s ease;
+        }
+
+        .page.active { display: block; }
+
+        /* Hero */
+        .hero-section { 
+            max-width: 1000px; 
+            margin: 40px auto; 
+            text-align: center; 
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(67, 24, 255, 0.1);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 1px solid rgba(67, 24, 255, 0.2);
+        }
+
+        .hero-title { 
+            font-size: clamp(3rem, 8vw, 5.5rem); 
+            font-weight: 800; 
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: float 6s ease-in-out infinite;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .info-block { 
+            background: var(--card); 
+            padding: 30px; 
+            border-radius: 24px; 
+            margin-bottom: 25px; 
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-block:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            background: var(--card-hover);
+        }
+
+        .info-block h2 { 
+            color: var(--primary); 
+            font-weight: 700; 
+            margin-top: 0; 
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-block p {
+            line-height: 1.8;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* Фильтр */
+        .filter-container { 
+            display: flex; 
+            justify-content: center; 
+            gap: 12px; 
+            margin-bottom: 40px; 
+            flex-wrap: wrap;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-btn { 
+            padding: 12px 24px; 
+            border-radius: 16px; 
+            border: none;
+            background: rgba(67, 24, 255, 0.05); 
+            color: var(--text); 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+            font-size: 0.9rem;
+            border: 2px solid transparent;
+        }
+
+        .filter-btn:hover {
+            background: rgba(67, 24, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); 
+            color: white;
+            box-shadow: 0 10px 25px rgba(67, 24, 255, 0.3);
+        }
+
+        /* Grid */
+        .inv-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 25px; 
+        }
+
+        .inv-card { 
+            background: var(--card); 
+            border-radius: 24px; 
+            padding: 15px; 
+            box-shadow: var(--shadow); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .inv-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .inv-card:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            box-shadow: var(--shadow-hover);
+            background: var(--card-hover);
+        }
+
+        .inv-card:hover::before { transform: scaleX(1); }
+
+        .inv-card img { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            border-radius: 16px;
+            transition: transform 0.4s;
+        }
+
+        .inv-card:hover img { transform: scale(1.05); }
+
+        .inv-card-content { padding: 15px 10px 10px; }
+
+        .inv-card h3 { 
+            margin: 0; 
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .inv-card .category {
+            color: var(--primary); 
+            font-weight: 600; 
+            margin: 8px 0;
+            font-size: 0.85rem;
+            display: inline-block;
+            background: rgba(67, 24, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .inv-card .location {
+            font-size: 0.85rem; 
+            opacity: 0.7;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Башкаруу */
+        .manage-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .add-form {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        .add-form h3 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        input, textarea, select { 
+            width: 100%; 
+            padding: 14px; 
+            border: 2px solid rgba(67, 24, 255, 0.1); 
+            border-radius: 14px; 
+            background: rgba(255,255,255,0.5); 
+            font-family: inherit; 
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(67, 24, 255, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 100px; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(67, 24, 255, 0.3);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(67, 24, 255, 0.4);
+        }
+
+        .table-container {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(67, 24, 255, 0.05); }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(67, 24, 255, 0.1);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.95rem;
+        }
+
+        tr:hover { background: rgba(67, 24, 255, 0.02); }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(238, 93, 80, 0.4);
+        }
+
+        /* Байланыш */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .contact-info h3 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(67, 24, 255, 0.05);
+            border-radius: 14px;
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            background: rgba(67, 24, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .contact-item i {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .contact-box { 
+            background: var(--card); 
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .contact-box h2 { 
+            text-align: center; 
+            font-weight: 700; 
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .btn-wa { 
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); 
+            color: white; 
+            border: none; 
+            padding: 16px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            width: 100%; 
+            font-size: 1.1rem; 
+            transition: all 0.3s; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-wa:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 211, 102, 0.4);
+        }
+
+        /* Modal */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.6); 
+            backdrop-filter: blur(10px);
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content { 
+            background: var(--card); 
+            padding: 0; 
+            border-radius: 28px; 
+            max-width: 550px; 
+            width: 100%; 
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            animation: slideIn 0.4s;
+        }
+
+        .modal-header { position: relative; }
+
+        .modal-header img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .modal-overlay-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, var(--card), transparent);
+        }
+
+        .close { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            font-size: 2rem; 
+            cursor: pointer;
+            background: rgba(255,255,255,0.9);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: all 0.3s;
+            border: none;
+            z-index: 10;
+        }
+
+        .close:hover {
+            background: var(--danger);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body { padding: 30px; }
+
+        .modal-title {
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin: 0 0 10px 0;
+            color: var(--text);
+        }
+
+        .modal-category {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            background: rgba(67, 24, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .modal-details {
+            background: rgba(67, 24, 255, 0.03);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(67, 24, 255, 0.1);
+        }
+
+        .modal-details p {
+            margin: 12px 0;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .modal-details strong {
+            color: var(--primary);
+            display: inline-block;
+            width: 120px;
+        }
+
+        /* Футер */
+        footer { 
+            background: var(--card); 
+            padding: 50px 5%; 
+            margin-top: 60px; 
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+        }
+
+        .footer-content { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 40px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+
+        .footer-section h4 { 
+            margin-bottom: 20px; 
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .footer-section p, .footer-section a { 
+            font-size: 0.95rem; 
+            opacity: 0.8; 
+            text-decoration: none; 
+            color: var(--text); 
+            display: block; 
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+            opacity: 1;
+            transform: translateX(5px);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            background: rgba(67, 24, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--primary);
+            transition: all 0.3s;
+            margin: 0;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .footer-bottom { 
+            text-align: center; 
+            margin-top: 40px; 
+            padding-top: 25px; 
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem; 
+            opacity: 0.6;
+            color: var(--text);
+        }
+
+        /* Мобилдик */
+        @media (max-width: 1024px) {
+            .manage-grid { grid-template-columns: 1fr; }
+            .contact-wrapper { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            nav { 
+                flex-direction: column; 
+                padding: 15px;
+                gap: 15px;
+            }
+            .nav-links { 
+                gap: 20px; 
+                font-size: 0.85rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero-title { font-size: 2.5rem; }
+            .container { padding: 20px; }
+            .filter-container { padding: 15px; }
+            .filter-btn { padding: 10px 18px; font-size: 0.85rem; }
+            .inv-grid { grid-template-columns: 1fr; }
+            .info-block { padding: 20px; }
+            .modal-content { margin: 10px; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--primary-light));
+            border-radius: 10px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="blur-wrapper">
+    <nav>
+        <div class="logo" onclick="openPage('home')">
+            <i class="fas fa-atom"></i>
+            STEM Innovation College
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="openPage('home')">Башкы</a></li>
+            <li><a onclick="openPage('inventory')">Инвентарь</a></li>
+            <li><a onclick="openPage('manage')">Башкаруу</a></li>
+            <li><a onclick="openPage('contact')">Байланыш</a></li>
+        </ul>
+        <button class="theme-btn" onclick="toggleTheme()">
+            <i class="fas fa-moon"></i>
+        </button>
+    </nav>
+
+    <div class="container">
+        <!-- Башкы бет -->
+        <div id="home" class="page active">
+            <div class="hero-section">
+                <div class="hero-badge">
+                    <i class="fas fa-graduation-cap"></i>
+                    Инновациялык билим берүү
+                </div>
+                <h1 class="hero-title">STEMBAZA</h1>
+                <p class="hero-subtitle">Материалдык-техникалык базаны санариптештирүү системасы</p>
+
+                <div class="info-block">
+                    <h2><i class="fas fa-lightbulb"></i> STEM деген эмне?</h2>
+                    <p>STEM — бул илим (Science), технология (Technology), инженерия (Engineering) жана математика (Mathematics) деген түшүнүктөрдү бириктирген заманбап билим берүү багыты. Биздин колледж студенттерге практикалык инновацияларды жаратууга мүмкүнчүлүк берет.</p>
+                </div>
+
+                <div class="info-block">
+                    <h2><i class="fas fa-database"></i> Бул система эмне үчүн керек?</h2>
+                    <p>Биздин материалдык базабызды санариптештирүү — бул ачык-айкындуулук жана ылдамдык. Студенттер жана мугалимдер каалаган убакта жабдыктын бар-жогун текшерип, маалымат ала алышат.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Инвентарь -->
+        <div id="inventory" class="page">
+            <div class="filter-container">
+                <button class="filter-btn active" onclick="filterData('Баары', this)">
+                    <i class="fas fa-th-large" style="margin-right: 8px;"></i>Баары
+                </button>
+                <button class="filter-btn" onclick="filterData('Компьютер', this)">
+                    <i class="fas fa-desktop" style="margin-right: 8px;"></i>Компьютерлер
+                </button>
+                <button class="filter-btn" onclick="filterData('Ноутбук', this)">
+                    <i class="fas fa-laptop" style="margin-right: 8px;"></i>Ноутбуктар
+                </button>
+                <button class="filter-btn" onclick="filterData('3D Принтер', this)">
+                    <i class="fas fa-cube" style="margin-right: 8px;"></i>3D Принтерлер
+                </button>
+                <button class="filter-btn" onclick="filterData('Принтер', this)">
+                    <i class="fas fa-print" style="margin-right: 8px;"></i>Принтерлер
+                </button>
+                <button class="filter-btn" onclick="filterData('Проектор', this)">
+                    <i class="fas fa-video" style="margin-right: 8px;"></i>Проекторлор
+                </button>
+            </div>
+            <div class="inv-grid" id="invList"></div>
+        </div>
+
+        <!-- Башкаруу -->
+        <div id="manage" class="page">
+            <div class="manage-grid">
+                <div class="add-form">
+                    <h3><i class="fas fa-plus-circle"></i> Жаңы жабдуу кошуу</h3>
+                    <div class="form-group">
+                        <label>Жабдуунун аталышы</label>
+                        <input type="text" id="itemName" placeholder="Мисалы: MacBook Pro M3">
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="itemCat">
+                            <option value="Компьютер">Компьютер</option>
+                            <option value="Ноутбук">Ноутбук</option>
+                            <option value="3D Принтер">3D Принтер</option>
+                            <option value="Принтер">Принтер</option>
+                            <option value="Проектор">Проектор</option>
+                            <option value="Лаборатория">Лаборатория</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Мүнөздөмөсү</label>
+                        <textarea id="itemSpecs" placeholder="Техникалык мүнөздөмөлөрү..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Кабинет</label>
+                        <input type="text" id="itemRoom" placeholder="Мисалы: 305-каб">
+                    </div>
+                    <div class="form-group">
+                        <label>Саны</label>
+                        <input type="number" id="itemQty" placeholder="0" min="1">
+                    </div>
+                    <button class="btn-primary" onclick="addItem()">
+                        <i class="fas fa-plus"></i> Кошуу
+                    </button>
+                </div>
+                <div class="table-container">
+                    <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--primary);">
+                        <i class="fas fa-list"></i> Жабдуулар тизмеси
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Аты</th>
+                                <th>Категория</th>
+                                <th>Саны</th>
+                                <th>Аркылуулар</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manageTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Байланыш -->
+        <div id="contact" class="page">
+            <div class="contact-wrapper">
+                <div class="contact-info">
+                    <h3><i class="fas fa-info-circle"></i> Байланыш маалыматы</h3>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Дарек</strong>
+                            <p>Ош ш., Насиридин Исанова 75/2</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <strong>Телефон</strong>
+                            <p>+996 220 125 282</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <strong>Email</strong>
+                            <p>info@stem.kg</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <strong>Иштоо убактысы</strong>
+                            <p>Дш-Жм: 08:00 - 18:00</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-box">
+                    <h2><i class="fas fa-paper-plane"></i> Бизге жазыңыз</h2>
+                    <div class="form-group">
+                        <label>Аты-жөнүңүз</label>
+                        <input type="text" id="waName" placeholder="Атыңызды жазыңыз">
+                    </div>
+                    <div class="form-group">
+                        <label>Группаңыз</label>
+                        <input type="text" id="waGroup" placeholder="Мисалы: CS-202">
+                    </div>
+                    <div class="form-group">
+                        <label>Билдирүүңүз</label>
+                        <textarea id="waMsg" rows="4" placeholder="Сурооңуз же сунушуңуз..."></textarea>
+                    </div>
+                    <button class="btn-wa" onclick="sendWhatsApp()">
+                        <i class="fab fa-whatsapp"></i> WhatsApp аркылуу жөнөтүү
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <img id="mImg" src="" alt="">
+                <div class="modal-overlay-gradient"></div>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h2 id="mTitle" class="modal-title"></h2>
+                <span id="mCat" class="modal-category"></span>
+                <div class="modal-details">
+                    <p><strong><i class="fas fa-microchip"></i> Мүнөздөмөсү:</strong> <span id="mSpecs"></span></p>
+                    <p><strong><i class="fas fa-door-open"></i> Кабинет:</strong> <span id="mRoom"></span></p>
+                    <p><strong><i class="fas fa-boxes"></i> Саны:</strong> <span id="mQty"></span> шт</p>
+                    <p><strong><i class="fas fa-calendar"></i> Кошулган:</strong> <span id="mDate"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-atom"></i> STEMBAZA</h4>
+                <p>STEM Innovation College материалдык базасын башкаруу системасы.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Тез шилтемелер</h4>
+                <a onclick="openPage('home')">Башкы бет</a>
+                <a onclick="openPage('inventory')">Инвентарь</a>
+                <a onclick="openPage('manage')">Башкаруу</a>
+                <a onclick="openPage('contact')">Байланыш</a>
+            </div>
+            <div class="footer-section">
+                <h4>Байланыш</h4>
+                <p><i class="fas fa-phone"></i> +996 220 125 282</p>
+                <p><i class="fas fa-envelope"></i> info@stem.kg</p>
+                <p><i class="fas fa-location-dot"></i> Ош ш., Насиридин Исанова 75/2</p>
+            </div>
+            <div class="footer-section">
+                <h4>Жаңылыктар</h4>
+                <p>Система жаңыртылуулары жөнүндө кабардар болуңуз.</p>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <input type="email" placeholder="Email жазыңыз" style="flex: 1; margin: 0;">
+                    <button style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 STEM Innovation College | Бардык укуктар корголгон | Кыргызстан, Ош</p>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // 15 жабдуу - ар бири реалдуу сүрөттөр менен
+    let data = [
+        { id: 1, name: "iMac Retina 5K 27-inch", cat: "Компьютер", room: "305-каб", qty: 15, specs: "Apple M1 Chip, 8-Core CPU, 8-Core GPU, 16GB RAM, 512GB SSD, 27-inch 5K Retina Display", img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600", date: "2024-01-15" },
+        { id: 2, name: "Dell Precision 3660 Tower", cat: "Компьютер", room: "201-каб", qty: 10, specs: "Intel Xeon W-2223, 32GB DDR4 RAM, NVIDIA Quadro RTX 4000 8GB, 1TB NVMe SSD, Windows 11 Pro", img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600", date: "2024-01-20" },
+        { id: 3, name: "MacBook Air M2 2023", cat: "Ноутбук", room: "Коворкинг", qty: 12, specs: "Apple M2 Chip, 8-Core CPU, 8-Core GPU, 8GB RAM, 256GB SSD, 13.6-inch Liquid Retina Display", img: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=600", date: "2024-02-01" },
+        { id: 4, name: "ASUS ROG Zephyrus G14", cat: "Ноутбук", room: "302-каб", qty: 5, specs: "AMD Ryzen 9 7940HS, RTX 4060 8GB, 16GB DDR5, 1TB SSD, 14-inch 165Hz QHD Display", img: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600", date: "2024-02-10" },
+        { id: 5, name: "Bambu Lab X1-Carbon", cat: "3D Принтер", room: "FabLab", qty: 2, specs: "CoreXY Motion System, Multi-color printing (16 colors), AI-powered inspection, 300°C nozzle temp", img: "https://images.unsplash.com/photo-1631281558945-830830e1763f?w=600", date: "2024-03-01" },
+        { id: 6, name: "Creality Ender-3 V2 Neo", cat: "3D Принтер", room: "FabLab", qty: 8, specs: "FDM Technology, 220x220x250mm Build Volume, 0.4mm Nozzle, CR Touch Auto Bed Leveling", img: "https://images.unsplash.com/photo-1631281956016-4f32a6e1e3a8?w=600", date: "2024-03-05" },
+        { id: 7, name: "HP LaserJet Pro MFP M428fdw", cat: "Принтер", room: "Канцелярия", qty: 3, specs: "Laser Monochrome, 40 ppm, 1200x1200 dpi, Wi-Fi, Duplex, ADF 50 sheets", img: "https://images.unsplash.com/photo-1612815154858-60aa4c43e64e?w=600", date: "2024-03-10" },
+        { id: 8, name: "Canon imageRUNNER C3226i", cat: "Принтер", room: "Библиотека", qty: 2, specs: "Color Laser, 26 ppm, A3 Format, 600x600 dpi, Wi-Fi, Touchscreen LCD", img: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?w=600", date: "2024-03-15" },
+        { id: 9, name: "Epson EB-L630U Laser Projector", cat: "Проектор", room: "Актовый зал", qty: 2, specs: "WUXGA 1920x1200, 6200 Lumens, Laser Light Source, 20,000 hours lifespan, HDMI x2", img: "https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=600", date: "2024-03-20" },
+        { id: 10, name: "BenQ TK700STi 4K Projector", cat: "Проектор", room: "Конференц-зал", qty: 1, specs: "4K UHD 3840x2160, 3000 Lumens, Short Throw, Android TV, HDR10, 240Hz Gaming", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600", date: "2024-03-25" },
+        { id: 11, name: "Lenovo ThinkCentre M90q Tiny", cat: "Компьютер", room: "301-каб", qty: 20, specs: "Intel Core i7-12700T, 16GB RAM, 512GB SSD, Intel UHD 770, Windows 11 Pro, Ultra Compact", img: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600", date: "2024-04-01" },
+        { id: 12, name: "MSI Modern 14 B11MOU", cat: "Ноутбук", room: "Мобилдик класс", qty: 25, specs: "Intel Core i5-1155G7, 8GB RAM, 512GB SSD, Intel Iris Xe, 14-inch FHD, 1.3kg", img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600", date: "2024-04-05" },
+        { id: 13, name: "Prusa i3 MK3S+", cat: "3D Принтер", room: "FabLab Pro", qty: 3, specs: "FDM Technology, 250x210x210mm Build Volume, 0.05mm Layer Height, Silent Mode, Power Panic", img: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600", date: "2024-04-10" },
+        { id: 14, name: "Xerox VersaLink C7020", cat: "Принтер", room: "Администрация", qty: 1, specs: "Color Laser A3, 20 ppm, 1200x2400 dpi, 2GB RAM, 250GB HDD, Cloud Connected", img: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600", date: "2024-04-15" },
+        { id: 15, name: "ViewSonic PA503W", cat: "Проектор", room: "Лаборатория 405", qty: 4, specs: "WXGA 1280x800, 3600 Lumens, HDMI, USB, 15,000 hours lamp life, SuperColor Technology", img: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=600", date: "2024-04-20" }
+    ];
+
+    function openPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        if(pageId === 'inventory') renderInventory(data);
+        if(pageId === 'manage') renderTable();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderInventory(items) {
+        const list = document.getElementById('invList');
+        list.innerHTML = items.map(i => `
+            <div class="inv-card" onclick="showDetails(${i.id})">
+                <img src="${i.img}" alt="${i.name}" loading="lazy">
+                <div class="inv-card-content">
+                    <span class="category">${i.cat}</span>
+                    <h3>${i.name}</h3>
+                    <p class="location"><i class="fas fa-map-marker-alt"></i> ${i.room}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterData(cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtered = cat === 'Баары' ? data : data.filter(i => i.cat === cat);
+        renderInventory(filtered);
+    }
+
+    function showDetails(id) {
+        const item = data.find(i => i.id === id);
+        document.getElementById('mImg').src = item.img;
+        document.getElementById('mTitle').innerText = item.name;
+        document.getElementById('mCat').innerText = item.cat;
+        document.getElementById('mSpecs').innerText = item.specs;
+        document.getElementById('mRoom').innerText = item.room;
+        document.getElementById('mQty').innerText = item.qty;
+        document.getElementById('mDate').innerText = item.date;
+        document.getElementById('itemModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() { 
+        document.getElementById('itemModal').style.display = 'none'; 
+        document.body.style.overflow = 'auto';
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('manageTable');
+        tbody.innerHTML = data.map(i => `
+            <tr>
+                <td>#${i.id}</td>
+                <td style="font-weight: 600;">${i.name}</td>
+                <td><span style="background: rgba(67, 24, 255, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">${i.cat}</span></td>
+                <td style="font-weight: 700;">${i.qty} шт</td>
+                <td>
+                    <button class="btn-delete" onclick="deleteItem(${i.id})">
+                        <i class="fas fa-trash"></i> Өчүрүү
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function addItem() {
+        const name = document.getElementById('itemName').value;
+        const cat = document.getElementById('itemCat').value;
+        const specs = document.getElementById('itemSpecs').value;
+        const room = document.getElementById('itemRoom').value;
+        const qty = document.getElementById('itemQty').value;
+
+        if(!name || !qty) {
+            alert("Аталышын жана санын толтуруңуз!");
+            return;
+        }
+
+        // Категория боюнча сүрөт тандоо
+        const categoryImages = {
+            "Компьютер": "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=600",
+            "Ноутбук": "https://images.unsplash.com/photo-1544256718-3bcf237f3974?w=600",
+            "3D Принтер": "https://images.unsplash.com/photo-1611117775350-ac3950990985?w=600",
+            "Принтер": "https://images.unsplash.com/photo-1612815154858-60aa4c43e64e?w=600",
+            "Проектор": "https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=600",
+            "Лаборатория": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600"
+        };
+
+        const newItem = {
+            id: Date.now(),
+            name,
+            cat,
+            specs: specs || "Мүнөздөмөсү жок",
+            room: room || "Белгисиз",
+            qty: parseInt(qty),
+            img: categoryImages[cat] || "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600",
+            date: new Date().toISOString().split('T')[0]
+        };
+
+        data.push(newItem);
+        renderTable();
+
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemSpecs').value = '';
+        document.getElementById('itemRoom').value = '';
+        document.getElementById('itemQty').value = '';
+
+        alert("✅ Жабдык ийгиликтүү кошулду!");
+    }
+
+    function deleteItem(id) {
+        if(!confirm('Бул жабдууну чын эле өчүрүүнү каалайсызбы?')) return;
+        data = data.filter(i => i.id !== id);
+        renderTable();
+    }
+
+    function sendWhatsApp() {
+        const num = "996220135282"; 
+        const name = document.getElementById('waName').value;
+        const group = document.getElementById('waGroup').value;
+        const msg = document.getElementById('waMsg').value;
+
+        if(!name || !msg) {
+            alert("Атыңызды жана билдирүүнү толтуруңуз!");
+            return;
+        }
+
+        const text = `*STEMBAZA - Жаңы заявка*%0A%0A👤 *Аты:* ${name}%0A👥 *Группа:* ${group || 'Белгисиз'}%0A📝 *Билдирүү:* ${msg}`;
+        window.open(`https://wa.me/${num}?text=${text}`, '_blank');
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+
+        if(isDark) {
+            html.removeAttribute('data-theme');
+            document.querySelector('.theme-btn i').className = 'fas fa-moon';
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            document.querySelector('.theme-btn i').className = 'fas fa-sun';
+        }
+    }
+
+    window.onclick = (e) => { 
+        if(e.target == document.getElementById('itemModal')) closeModal(); 
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape') closeModal();
+    });
+
+    renderInventory(data);
+</script>
+</body>
+</html>
